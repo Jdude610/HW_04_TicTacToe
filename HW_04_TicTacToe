@@ -1,0 +1,250 @@
+import java.util.Scanner;
+
+public class TicTacToe {
+
+    private static final int ROW = 3;
+    private static final int COL = 3;
+
+    private static String[][] board = new String[ROW][COL];
+
+    public static void main(String[] args){
+        //Create Scanner for user input
+        Scanner pipe = new Scanner(System.in);
+
+        //Set first move of current player to X
+
+        String currentPlayer = "X";
+
+        //Declare a variable to control the game loop
+        int playAgain;
+
+        do {
+            // Clear board upon starting new game
+            clearBoard();
+            //Sets first player to X
+            currentPlayer = "X";
+            boolean gameOver = false;
+            //While the game is not over
+            while (!gameOver) {
+                //Displays empty game board
+                display();
+                //Get game information from players
+                System.out.println("Player " + currentPlayer + "'s turn");
+                int rowMove = SafeInput.getRangedInt(pipe, "Enter row (1-3)", 1, ROW);
+                int colMove = SafeInput.getRangedInt(pipe, "Enter column (1-3)", 1, COL);
+
+                //Convert game information into the array by -1 from player input due to array being 0-2 not 1-3
+
+                int row = rowMove - 1;
+                int col = colMove - 1;
+
+                //While for invalid move
+
+                while (!isValidMove(row, col)) {
+                    //Displayed error message
+                    System.out.println("Invalid move! That space is occupied.");
+                    //Get corrected game information from players
+                    rowMove = SafeInput.getRangedInt(pipe, "Enter row (1-3)", 1, ROW);
+                    colMove = SafeInput.getRangedInt(pipe, "Enter column (1-3)", 1, COL);
+
+                    //Convert game information in the array by -1 from player input due to array being 0-2 not 1-3
+
+                    row = rowMove - 1;
+                    col = colMove - 1;
+                }
+                //Place the current player's mark on the board
+
+                board[row][col] = currentPlayer;
+                //Update board display
+                display();
+
+                //IF current player wins
+
+                if (isWin(currentPlayer)) {
+                    //Announces the winner
+                    System.out.println("Player " + currentPlayer + " wins!");
+                    //Set gameOver to true
+                    gameOver = true;
+                    //ELSE IF the game is Tie
+                } else if (isTie()) {
+                    //Announces that the game is a Tie
+                    System.out.println("The game is a tie!");
+                    gameOver = true;
+                } else {
+                    //Toggle current player (X to O or O to X)
+                    if (currentPlayer.equals("X")) {
+                        currentPlayer = "O";
+                    } else {
+                        currentPlayer = "X";
+                    }
+                }
+            }
+            //Ask players if they want to play again
+            playAgain = SafeInput.getRangedInt(pipe, "Play again? Enter 1 for Yes or 0 for No", 0, 1);
+            //While the players want to play again
+        }while (playAgain == 1);
+        System.out.println("Thanks for playing Tic Tac Toe");
+        //Close Scanner
+        pipe.close();
+    }
+    private static void clearBoard(){
+        for (int r = 0; r < ROW; r++){
+            for (int c = 0; c < COL; c++){
+                board[r][c] = " ";
+            }
+        }
+    }
+    private static void display(){
+        System.out.println();
+        for (int r = 0; r < ROW; r++){
+            System.out.print(" ");
+            for (int c = 0; c < COL; c++){
+                System.out.print(board[r][c]);
+
+                if (c < COL - 1){
+                    System.out.print(" | ");
+                }
+            }
+            System.out.println();
+
+            if (r < ROW -1){
+                System.out.println("---+---+---");
+            }
+        }
+
+        System.out.println();
+    }
+    private static boolean isValidMove(int row, int col){
+        if (row < 0 || row >= ROW || col < 0 ||col >= COL){
+            return false;
+        }
+
+        return board[row][col].equals(" ");
+    }
+    private static boolean isWin(String player){return isColWin(player) || isRowWin(player) || isDiagonalWin(player);
+    }
+    private static boolean isColWin(String player){
+        for (int c = 0; c < COL; c++){
+            boolean win = true;
+            for (int r = 0; r < ROW; r++){
+                if (!board[r][c].equals(player)){
+                    win = false;
+                }
+            }
+            if (win){
+                return true;
+            }
+        }
+        return false;
+    }
+    private static boolean isRowWin(String player){
+        for (int r = 0; r < ROW; r++){
+            boolean win = true;
+
+            for (int c = 0; c < COL; c++){
+                if (!board[r][c].equals(player)){
+                    win = false;
+                }
+            }
+            if (win){
+                return true;
+            }
+        }
+        return false;
+    }
+    private static boolean isDiagonalWin(String player) {
+        boolean diagonalOne = true;
+        boolean diagonalTwo = true;
+
+        for (int i = 0; i < ROW; i++) {
+            if (!board[i][i].equals(player)) {
+                diagonalOne = false;
+            }
+            if (!board[i][COL - 1 - i].equals(player)) {
+                diagonalTwo = false;
+            }
+        }
+        return diagonalOne || diagonalTwo;
+    }
+    private static boolean isTie(){
+        boolean full = true;
+
+        for (int r = 0; r < ROW; r++){
+            for (int c = 0; c < COL; c++){
+                if (board[r][c].equals(" ")){
+                    full = false;
+                }
+            }
+        }
+
+        if (full){
+            return true;
+        }
+        for (int r = 0; r<ROW; r++){
+            if (!isRowBlocked(r)){
+                return false;
+            }
+        }
+        for (int c = 0; c<COL; c++){
+            if (!isColBlocked(c)){
+                return false;
+            }
+        }
+        if (!isDiagonalBlocked(false) || !isDiagonalBlocked(true)){
+            return false;
+        }
+
+        return true;
+    }
+    private static boolean isRowBlocked(int row){
+        boolean hasX = false;
+        boolean hasO = false;
+
+        for (int c = 0; c<COL; c++){
+            if (board[row][c].equals("X")){
+                hasX = true;
+            }
+            if (board[row][c].equals("O")){
+                hasO = true;
+            }
+        }
+        return hasX && hasO;
+    }
+    private static boolean isColBlocked(int col){
+        boolean hasX = false;
+        boolean hasO = false;
+
+        for (int r = 0; r<ROW; r++){
+            if (board[r][col].equals("X")){
+                hasX = true;
+            }
+            if (board[r][col].equals("O")){
+                hasO = true;
+            }
+        }
+        return hasX && hasO;
+    }
+    private static boolean isDiagonalBlocked(boolean reverse){
+        boolean hasX = false;
+        boolean hasO = false;
+
+        for (int i = 0; i<ROW; i++){
+            int col;
+            if (reverse){
+                col = COL-1-i;
+            }
+            else{
+                col=i;
+            }
+
+            if (board[i][col].equals("X")){
+                hasX = true;
+            }
+            if (board[i][col].equals("O")){
+                hasO = true;
+            }
+        }
+
+        return hasX && hasO;
+    }
+}
